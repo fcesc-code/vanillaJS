@@ -1,7 +1,6 @@
-/* Francesc Brugarolas - Skylab bootcamp 2020-07 - challenge #GameOfLife */
-'use strict';
+const { Game } = require('./gameOfLife');
 
-const boards = {
+const BOARDS_INITIALS = {
     test1: {
         name: 'block',
         type: 'still life',
@@ -69,9 +68,6 @@ const boards = {
             [0, 0, 0, 0, 0],
         ]
     },
-    test7: this.test6,
-    test8: this.test6,
-    test9: this.test6,
     test10: {
         name: 'pulsar',
         type: 'oscillator',
@@ -92,11 +88,15 @@ const boards = {
             [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0],
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         ]
-    },
-    test11: this.test10
+    }
 }
+/* same starting board, checked at later ticks */
+BOARDS_INITIALS.test7 = BOARDS_INITIALS.test6;
+BOARDS_INITIALS.test8 = BOARDS_INITIALS.test6;
+BOARDS_INITIALS.test9 = BOARDS_INITIALS.test6;
+BOARDS_INITIALS.test11 = BOARDS_INITIALS.test10;
 
-const boards_results = {
+const BOARDS_RESULTS = {
     test1_result: { 
         tick: 1,
         result: [
@@ -118,7 +118,7 @@ const boards_results = {
     },
     test3_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 0, 0],
             [0, 0, 0, 1, 0, 0],
             [0, 1, 0, 0, 1, 0],
@@ -129,7 +129,7 @@ const boards_results = {
     },
     test4_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 0, 0],
             [0, 1, 1, 0, 0, 0],
             [0, 1, 0, 0, 0, 0],
@@ -140,7 +140,7 @@ const boards_results = {
     },
     test5_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 0, 0],
             [0, 0, 1, 1, 0, 0],
             [0, 1, 0, 0, 1, 0],
@@ -150,7 +150,7 @@ const boards_results = {
     },
     test6_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 0],
             [0, 1, 0, 0, 0],
             [0, 0, 1, 1, 0],
@@ -160,7 +160,7 @@ const boards_results = {
     },
     test7_result: {
         tick: 2,
-        test: [
+        result: [
             [0, 0, 0, 0, 0],
             [0, 0, 1, 0, 0],
             [0, 0, 0, 1, 0],
@@ -170,7 +170,7 @@ const boards_results = {
     },
     test8_result: {
         tick: 3,
-        test: [
+        result: [
             [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],
             [0, 1, 0, 1, 0],
@@ -180,7 +180,7 @@ const boards_results = {
     },
     test9_result: {
         tick: 4,
-        test: [
+        result: [
             [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],
             [0, 0, 0, 1, 0],
@@ -190,7 +190,7 @@ const boards_results = {
     },
     test10_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
             [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
             [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0],
@@ -210,7 +210,7 @@ const boards_results = {
     },
     test11_result: {
         tick: 2,
-        test: [
+        result: [
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             [0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
             [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0],
@@ -234,12 +234,11 @@ describe('Testing Conway Game of Life', ()=>{
     let game;
     beforeEach(()=>{game = new Game();})
 
-    for (let i=0; i<boards.length; i++){
-        let input = 'test' + i;
-        let expected = 'test' + i + '_result';
-        let testName = `Testing a ${boards[input]['name']} of type ${boards[input]['type']} at tick ${boards_result[expected]['tick']}`;
-        it(testName, ()=>{
-            expect(game.test(boards_results[expected]['tick'], boards[input]['test'])).toEqual(boards_results[expected]['result']);
+    for (const input of Object.keys(BOARDS_INITIALS)){
+        const { name, type, test: board } = BOARDS_INITIALS[input];
+        const { tick, result } = BOARDS_RESULTS[`${input}_result`];
+        it(`Testing a ${name} of type ${type} at tick ${tick}`, ()=>{
+            expect(game.test(tick, board)).toEqual(result);
         })
     }
 });

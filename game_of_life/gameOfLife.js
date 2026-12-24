@@ -217,51 +217,40 @@ class Game {
             }
         }  
 
+        /* runs a board for a number of ticks without drawing it (used by the specs) */
         this.test = function testea(numberOfTicks, board = this.state.board){
-            if(this.state.ticks === 0){
-                this.state.board = this.expand(board);
-                this.params.hcells = board[0].length;
-                this.params.vcells = board.length;
-                this.overflowLimit = numberOfTicks + 1;
-                this.state.started = true;
-                this.state.gameStart = new Date();
+            /* a pattern grows one cell per tick at most, and nextTick skips the outer cells */
+            const margin = numberOfTicks + 1;
+            this.state.board = this.expand(board, margin);
+            this.params.hcells = this.state.board[0].length;
+            this.params.vcells = this.state.board.length;
+            this.state.started = true;
+            this.state.gameStart = new Date();
+            for (let i=0; i<numberOfTicks; i++){
+                this.nextTick();
+                this.state.tickCount++;
+                this.state.board = this.state.nextBoard;
             }
-            this.nextTick();
-            this.state.ticks++;
-            this.state.board = this.state.nextBoard;
-            if (this.state.ticks <= numberOfTicks) {
-                return this.test(numberOfTicks);
-            } else {
-                this.state.endType = 'end of test';
-                this.state.gameEnd = new Date();
-                return this.crop(this.state.board);
-            }
+            this.state.endType = 'end of test';
+            this.state.gameEnd = new Date();
+            return this.crop(this.state.board, margin);
         }
 
-        this.expand = function expande(board){
-            let rows = board.length;
-            let cols = board[0].length;
-            let expandedBoard = Array.from(0);
-            let expandedRow = Array.from(0);
-            for (let i=0; i<cols; i++){
-                expandedRow.push(0);
-            }
-            for (let i=0; i<rows; i++){
-                expanededBoard.push([0, 0, ...board[i], 0, 0]);
-            }
-            for (let i=1; i<2; i++){
-                expandedBoard.unshift(epandedRow);
-                expandedBoard.push(epandedRow);
-            }
+        this.expand = function expande(board, margin){
+            const cols = board[0].length + (margin * 2);
+            const emptyRows = () => Array.from({ length: margin }, () => Array(cols).fill(0));
+            const sides = Array(margin).fill(0);
+            return [
+                ...emptyRows(),
+                ...board.map(row => [...sides, ...row, ...sides]),
+                ...emptyRows()
+            ];
         }
 
-        this.crop = function recorta(board){
-            let resultBoard = [];
-            for (let i=2; i<board.length-2; i++){
-                let row = board[i].shift().shift().pop().pop();
-                resultBoard.push(row);
-            }
-            return resultBoard;
+        this.crop = function recorta(board, margin){
+            return board
+                .slice(margin, board.length - margin)
+                .map(row => row.slice(margin, row.length - margin));
         }
 
         this.game = function juega(){
@@ -290,17 +279,25 @@ class Game {
 }
 
 /* general HTML selectors */
-let canv = document.querySelector('#gameScreen');
-let ctx = canv.getContext('2d');
-let ticks = document.querySelector('#ticks');
-let births = document.querySelector('#births');
-let deaths = document.querySelector('#deaths');
-let growth = document.querySelector('#growth');
-let alive = document.querySelector('#alive');
-let density = document.querySelector('#density');
+let canv, ctx, ticks, births, deaths, growth, alive, density;
 
-/* create & start game */
-let juego = new Game();
-window.onload = function () {
-    juego.init();
+/* create & start game (only in a browser: the specs load this file without a page) */
+if (typeof document !== 'undefined') {
+    canv = document.querySelector('#gameScreen');
+    ctx = canv.getContext('2d');
+    ticks = document.querySelector('#ticks');
+    births = document.querySelector('#births');
+    deaths = document.querySelector('#deaths');
+    growth = document.querySelector('#growth');
+    alive = document.querySelector('#alive');
+    density = document.querySelector('#density');
+
+    let juego = new Game();
+    window.onload = function () {
+        juego.init();
+    }
+}
+
+if (typeof module !== 'undefined') {
+    module.exports = { Game };
 }
