@@ -9,6 +9,6 @@
   "author": "Francesc Brugarolas",
   "license": "ISC",
   "devDependencies": {
-    "cypress": "^6.2.1"
+    "cypress": "^16.7.0"
   }
 }
