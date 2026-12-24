@@ -1,3 +1,5 @@
+const { Game } = require('./gameOfLife');
+
 const BOARDS_INITIALS = {
     test1: {
         name: 'block',
@@ -66,9 +68,6 @@ const BOARDS_INITIALS = {
             [0, 0, 0, 0, 0],
         ]
     },
-    test7: this.test6,
-    test8: this.test6,
-    test9: this.test6,
     test10: {
         name: 'pulsar',
         type: 'oscillator',
@@ -89,9 +88,13 @@ const BOARDS_INITIALS = {
             [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0],
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         ]
-    },
-    test11: this.test10
+    }
 }
+/* same starting board, checked at later ticks */
+BOARDS_INITIALS.test7 = BOARDS_INITIALS.test6;
+BOARDS_INITIALS.test8 = BOARDS_INITIALS.test6;
+BOARDS_INITIALS.test9 = BOARDS_INITIALS.test6;
+BOARDS_INITIALS.test11 = BOARDS_INITIALS.test10;
 
 const BOARDS_RESULTS = {
     test1_result: { 
@@ -115,7 +118,7 @@ const BOARDS_RESULTS = {
     },
     test3_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 0, 0],
             [0, 0, 0, 1, 0, 0],
             [0, 1, 0, 0, 1, 0],
@@ -126,7 +129,7 @@ const BOARDS_RESULTS = {
     },
     test4_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 0, 0],
             [0, 1, 1, 0, 0, 0],
             [0, 1, 0, 0, 0, 0],
@@ -137,7 +140,7 @@ const BOARDS_RESULTS = {
     },
     test5_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 0, 0],
             [0, 0, 1, 1, 0, 0],
             [0, 1, 0, 0, 1, 0],
@@ -147,7 +150,7 @@ const BOARDS_RESULTS = {
     },
     test6_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 0],
             [0, 1, 0, 0, 0],
             [0, 0, 1, 1, 0],
@@ -157,7 +160,7 @@ const BOARDS_RESULTS = {
     },
     test7_result: {
         tick: 2,
-        test: [
+        result: [
             [0, 0, 0, 0, 0],
             [0, 0, 1, 0, 0],
             [0, 0, 0, 1, 0],
@@ -167,7 +170,7 @@ const BOARDS_RESULTS = {
     },
     test8_result: {
         tick: 3,
-        test: [
+        result: [
             [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],
             [0, 1, 0, 1, 0],
@@ -177,7 +180,7 @@ const BOARDS_RESULTS = {
     },
     test9_result: {
         tick: 4,
-        test: [
+        result: [
             [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],
             [0, 0, 0, 1, 0],
@@ -187,7 +190,7 @@ const BOARDS_RESULTS = {
     },
     test10_result: {
         tick: 1,
-        test: [
+        result: [
             [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
             [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
             [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0],
@@ -207,7 +210,7 @@ const BOARDS_RESULTS = {
     },
     test11_result: {
         tick: 2,
-        test: [
+        result: [
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             [0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
             [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0],
@@ -228,15 +231,14 @@ const BOARDS_RESULTS = {
 }
 
 describe('Testing Conway Game of Life', ()=>{
+    let game;
     beforeEach(()=>{game = new Game();})
 
-    for (let i=0; i<BOARDS_INITIALS.length; i++){
-        let input = 'test' + i;
-        let expected = 'test' + i + '_result';
-        let testName = `Testing a ${BOARDS_INITIALS[input]['name']} of type ${BOARDS_INITIALS[input]['type']} at tick ${BOARDS_RESULTS[expected]['tick']}`;
-        it(testName, ()=>{
-            expect(game.test(BOARDS_RESULTS[expected]['tick'], BOARDS_INITIALS[input]['test'])).toEqual(BOARDS_RESULTS[expected]['result']);
+    for (const input of Object.keys(BOARDS_INITIALS)){
+        const { name, type, test: board } = BOARDS_INITIALS[input];
+        const { tick, result } = BOARDS_RESULTS[`${input}_result`];
+        it(`Testing a ${name} of type ${type} at tick ${tick}`, ()=>{
+            expect(game.test(tick, board)).toEqual(result);
         })
     }
-    
 });
