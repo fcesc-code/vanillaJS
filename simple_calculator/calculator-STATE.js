@@ -16,3 +16,8 @@ const DOM_NAMES_BYCLASS = {
 }
 DOM_NAMES_BYCLASS.all = Array.from([...DOM_NAMES_BYCLASS.super,...DOM_NAMES_BYCLASS.const,...DOM_NAMES_BYCLASS.num,...DOM_NAMES_BYCLASS.as,...DOM_NAMES_BYCLASS.op,...DOM_NAMES_BYCLASS.unary,...DOM_NAMES_BYCLASS.screen,...DOM_NAMES_BYCLASS.decimal]);
 /* ----------------------------------------------------------- */
+
+/* only for the specs: a browser has no module object */
+if (typeof module !== 'undefined') {
+    module.exports = { DOM_ELEMENTS };
+}
