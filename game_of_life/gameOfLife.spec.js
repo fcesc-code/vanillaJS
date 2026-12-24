@@ -1,7 +1,4 @@
-/* Francesc Brugarolas - Skylab bootcamp 2020-07 - challenge #GameOfLife */
-'use strict';
-
-const boards = {
+const BOARDS_INITIALS = {
     test1: {
         name: 'block',
         type: 'still life',
@@ -96,7 +93,7 @@ const boards = {
     test11: this.test10
 }
 
-const boards_results = {
+const BOARDS_RESULTS = {
     test1_result: { 
         tick: 1,
         result: [
@@ -231,15 +228,15 @@ const boards_results = {
 }
 
 describe('Testing Conway Game of Life', ()=>{
-    let game;
     beforeEach(()=>{game = new Game();})
 
-    for (let i=0; i<boards.length; i++){
+    for (let i=0; i<BOARDS_INITIALS.length; i++){
         let input = 'test' + i;
         let expected = 'test' + i + '_result';
-        let testName = `Testing a ${boards[input]['name']} of type ${boards[input]['type']} at tick ${boards_result[expected]['tick']}`;
+        let testName = `Testing a ${BOARDS_INITIALS[input]['name']} of type ${BOARDS_INITIALS[input]['type']} at tick ${BOARDS_RESULTS[expected]['tick']}`;
         it(testName, ()=>{
-            expect(game.test(boards_results[expected]['tick'], boards[input]['test'])).toEqual(boards_results[expected]['result']);
+            expect(game.test(BOARDS_RESULTS[expected]['tick'], BOARDS_INITIALS[input]['test'])).toEqual(BOARDS_RESULTS[expected]['result']);
         })
     }
+    
 });
