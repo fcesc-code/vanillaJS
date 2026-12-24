@@ -356,7 +356,7 @@ function showHistoryRecords(){
 }
 /* ----------------------------------------------------------- */
 
-module.exports = {
-    numbers: numbers,
-    constants: constants
-};
+/* only for the specs: a browser has no module object */
+if (typeof module !== 'undefined') {
+    module.exports = { SESSIONDATA, numbers, constants };
+}

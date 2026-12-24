@@ -1,7 +1,24 @@
-const state = require('./calculator-STATE.js');
-const calc = require('./calculator-CALCULUS.js');
+const { DOM_ELEMENTS } = require('./calculator-STATE.js');
+const { SESSIONDATA, numbers, constants } = require('./calculator-CALCULUS.js');
 
 describe('Calculator test suite', ()=>{
+
+  let screen;
+
+  beforeAll(()=>{
+    // the page shares this between its scripts as a global
+    global.DOM_ELEMENTS = DOM_ELEMENTS;
+  })
+
+  afterAll(()=>{
+    delete global.DOM_ELEMENTS;
+  })
+
+  beforeEach(()=>{
+    screen = document.createElement('div');
+    DOM_ELEMENTS.set('el_screen_calc', screen);
+    SESSIONDATA.current = 0;
+  })
 
   // describe('1 - Test set for DOM operations', ()=>{
   
@@ -10,52 +27,34 @@ describe('Calculator test suite', ()=>{
   describe('2 - Test set for constants and number formatting', ()=>{
   
     describe('2.1 - Number function', ()=>{
-      
-      const SESSIONDATA = state.SESSIONDATA;
-      const printCurrentVal = jest.fn();
-
-      beforeEach(()=>{
-        SESSIONDATA.current = 0;
-      })
 
       it('2.1.1 - test numbers input display - add input number to right to current number', ()=>{
-        let current = SESSIONDATA.current;
+        SESSIONDATA.current = 5;
 
-        calc.numbers('1');
-        let expected = Number(SESSIONDATA.current + '' + num);
+        numbers('1');
 
-        expect(current).toBeEqual(expected);
-        expect(printCurrentVal).toHaveBeenCalled();
+        expect(Number(SESSIONDATA.current)).toBe(51);
+        expect(screen.innerHTML).toBe('51');
       })
 
       it('2.1.2 - test numbers input display - add 0 to the right to current number', ()=>{
-        let current = SESSIONDATA.current;
+        SESSIONDATA.current = 5;
 
-        calc.numbers('0');
-        let expected = Number(SESSIONDATA.current + '0');
+        numbers('0');
 
-        expect(current).toBeEqual(expected);
-        expect(printCurrentVal).toHaveBeenCalled();
+        expect(Number(SESSIONDATA.current)).toBe(50);
+        expect(screen.innerHTML).toBe('50');
       })
 
     })
 
     describe('2.2 - Constants function', ()=>{
-  
-      beforeEach(()=>{
-        const SESSIONDATA = {
-          current: 0
-        }
-        const printCurrentVal = jest.fn();
-      })
 
       it('2.2.1 - test PI constant', ()=>{
-        calc.constants('pi');
+        constants('pi');
 
-        let expected = math.PI;
-
-        expect(SESSIONDATA.current).toBeEqual(expected);
-        expect(printCurrentVal).toHaveBeenCalled();
+        expect(SESSIONDATA.current).toBe(Math.PI);
+        expect(screen.innerHTML).toBe(String(Math.PI));
       })
 
     })
