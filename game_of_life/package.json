@@ -9,6 +9,6 @@
   "author": "Francesc Brugarolas",
   "license": "ISC",
   "devDependencies": {
-    "jest": "^27.0.6"
+    "jest": "^30.5.2"
   }
 }
